@@ -14,13 +14,15 @@ class STTHandler:
             audio_base64 = base64.b64encode(audio_data).decode('utf-8')
 
             # Prepare request payload
-            # Force English-only transcription
+            # Force English-only transcription with better settings
             request_body = {
                 "config": {
+                    "encoding": "WEBM_OPUS",  # Specify webm format from browser
                     "languageCode": "en-US",  # Force US English
                     "enableAutomaticPunctuation": True,
-                    "model": "default",
-                    "useEnhanced": False
+                    "model": "latest_long",  # Better for longer phrases
+                    "useEnhanced": True,  # Use enhanced model
+                    "enableWordTimeOffsets": False
                 },
                 "audio": {
                     "content": audio_base64

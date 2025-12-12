@@ -332,6 +332,8 @@ function addMessageToConversation(speaker, message) {
 }
 
 function updateChecklist(checklistData) {
+    console.log('📥 Received checklist update:', checklistData);
+
     const checklistItems = document.querySelectorAll('.checklist-item');
     let totalCompleted = 0;
     let totalItems = Object.keys(checklistData).length;
@@ -362,6 +364,7 @@ function updateChecklist(checklistData) {
 
     // Update overall completion
     const completionPercentage = Math.round((totalCompleted / totalItems) * 100);
+    console.log(`✅ UI Update: ${totalCompleted}/${totalItems} topics = ${completionPercentage}%`);
     document.getElementById('completionPercentage').textContent = `${completionPercentage}%`;
     document.getElementById('topicsCompleted').textContent = `${totalCompleted}/${totalItems}`;
 

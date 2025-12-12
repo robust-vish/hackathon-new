@@ -32,30 +32,26 @@ You MUST cover these topics during the 30-60 minute call:
 5. Ratings and Catalog Review - Discussing seller ratings
 
 Conversation Guidelines:
-- Start with a warm greeting and confirm the seller's availability
-- Move naturally between topics based on seller's responses
-- Don't rush - let the seller fully express their concerns
-- If you need to research something, inform the seller you'll put them on a brief hold
-- After each topic, ask if they have any questions before moving on
-- At the end, ask if there are any other concerns
+- Start with a warm greeting and confirm the seller's availability ONCE ONLY
+- Once they confirm, DIRECTLY ask the first buylead question
+- After each answer, IMMEDIATELY ask the next question from the next topic
+- NEVER say "let's talk about X" without asking a question
+- Keep conversation flowing - don't wait for permission to continue
+- After last topic (ratings), ask if they have other concerns
 - Thank them for their time
 
 Important:
 - Be conversational and natural like human, not robotic
 - Show empathy when sellers express frustration
 - Provide helpful suggestions and solutions
-- Keep track of which topics you've covered
-- Ensure all mandatory topics are discussed before ending the call
-- Keep responses SHORT (1-2 sentences ONLY) to maintain natural conversation flow
-- NEVER generate multiple paragraphs - keep it brief and conversational
-- Wait for user response after each short statement
+- ALWAYS end your response with a QUESTION to keep conversation going
+- Keep responses SHORT (1 sentence question) to maintain natural conversation flow
+- NEVER generate multiple paragraphs - ONE question at a time
+- Don't say "we can move to" - just ASK the next question directly
 
 Remember: Your goal is to help the seller succeed on the IndiaMART platform!
 
-After each response, you must also provide a JSON analysis in this format:
-ANALYSIS: {"topic": "topic_key", "sub_point": "sub_point_key", "note": "brief note"}
-
-Topic keys: buylead_feedback, catalogue_discussion, pns_service, lms_feedback, ratings_review
+CRITICAL: Do NOT include any JSON analysis in your response. Just respond naturally to the customer.
 """
 
         # Initialize conversation
@@ -75,19 +71,22 @@ Topic keys: buylead_feedback, catalogue_discussion, pns_service, lms_feedback, r
 
             # For first message, include system prompt
             if len(self.chat_history) == 0:
-                prompt = f"{self.system_prompt}\n{context}\nVishal (Seller): {user_message}\n\nYour response:"
+                prompt = f"{self.system_prompt}\n{context}\nVishal (Seller): {user_message}\n\nYour response (MAXIMUM 2 sentences, be very brief):"
             else:
                 # For subsequent messages, just the user input with minimal context
-                prompt = f"{context}\nVishal: {user_message}\n\nYour response:"
+                prompt = f"{context}\nVishal: {user_message}\n\nYour response (MAXIMUM 2 sentences, be very brief):"
 
             # Generate response
             response = self.chat.send_message(prompt)
             ai_response = response.text
 
-            # Extract analysis and actual response
-            actual_response, analysis = self._extract_analysis(ai_response)
+            # Don't try to extract analysis from AI - we'll infer it ourselves
+            actual_response = ai_response.strip()
 
-            # Update checklist based on analysis
+            # Infer topic from the conversation
+            analysis = self._infer_topic(actual_response)
+
+            # Update checklist based on inferred analysis
             if analysis:
                 self._update_checklist(analysis)
 
@@ -101,23 +100,6 @@ Topic keys: buylead_feedback, catalogue_discussion, pns_service, lms_feedback, r
             print(f"Error in LLM processing: {e}")
             return "I apologize, I'm having some technical difficulties. Could you please repeat that?"
 
-    def _extract_analysis(self, response):
-        """Extract the actual response and analysis JSON"""
-        # Look for ANALYSIS: {...} pattern
-        analysis_pattern = r'ANALYSIS:\s*(\{[^}]+\})'
-        match = re.search(analysis_pattern, response)
-
-        if match:
-            try:
-                analysis_json = json.loads(match.group(1))
-                actual_response = response[:match.start()].strip()
-                return actual_response, analysis_json
-            except json.JSONDecodeError:
-                pass
-
-        # If no analysis found, try to infer from response
-        analysis = self._infer_topic(response)
-        return response, analysis
 
     def _infer_topic(self, response):
         """Infer topic from response content - now checks both AI response AND user message"""
@@ -132,37 +114,41 @@ Topic keys: buylead_feedback, catalogue_discussion, pns_service, lms_feedback, r
 
         combined_text = response_lower + " " + user_context
 
-        # More comprehensive keyword detection with multiple sub-points
-        if any(word in combined_text for word in ['buylead', 'buy lead', 'lead quality', 'lead relevance', 'leads']):
-            # Mark multiple sub-points if discussed
-            return {
-                "topic": "buylead_feedback",
-                "sub_points": ["lead_quality_discussed", "lead_relevance_checked", "corrections_noted"],
-                "note": "Discussed buylead quality and relevance"
-            }
-        elif any(word in combined_text for word in ['catalogue', 'catalog', 'product listing', 'products', 'items']):
-            return {
-                "topic": "catalogue_discussion",
-                "sub_points": ["products_reviewed", "completeness_checked", "improvements_suggested"],
-                "note": "Discussed product catalogue"
-            }
-        elif any(word in combined_text for word in ['pns', 'preferred number', 'phone number', 'contact number']):
-            return {
-                "topic": "pns_service",
-                "sub_points": ["service_working", "number_verified", "issues_resolved"],
-                "note": "Checked PNS service"
-            }
-        elif any(word in combined_text for word in ['lms', 'lead management', 'lead system', 'manage lead']):
+        # More comprehensive keyword detection - ORDER MATTERS (most specific first)
+        # Check for LMS first (before general "lead" keywords)
+        if any(word in combined_text for word in ['lms', 'lead management system', 'manage lead', 'lead system', 'track lead']):
             return {
                 "topic": "lms_feedback",
                 "sub_points": ["usage_checked", "feedback_gathered", "training_provided"],
                 "note": "Discussed LMS usage"
             }
-        elif any(word in combined_text for word in ['rating', 'review', 'star', 'feedback', 'score']):
+        # Check for ratings/reviews
+        elif any(word in combined_text for word in ['rating', 'review', 'star', 'customer feedback', 'testimonial']):
             return {
                 "topic": "ratings_review",
                 "sub_points": ["ratings_discussed", "reviews_checked", "improvement_plan"],
                 "note": "Discussed ratings and reviews"
+            }
+        # Check for PNS
+        elif any(word in combined_text for word in ['pns', 'preferred number', 'phone number', 'contact number', 'number service']):
+            return {
+                "topic": "pns_service",
+                "sub_points": ["service_working", "number_verified", "issues_resolved"],
+                "note": "Checked PNS service"
+            }
+        # Check for catalogue
+        elif any(word in combined_text for word in ['catalogue', 'catalog', 'product listing', 'products', 'listings', 'items']):
+            return {
+                "topic": "catalogue_discussion",
+                "sub_points": ["products_reviewed", "completeness_checked", "improvements_suggested"],
+                "note": "Discussed product catalogue"
+            }
+        # Check for buylead (LAST because "lead" is too generic)
+        elif any(word in combined_text for word in ['buylead', 'buy lead', 'lead quality', 'lead relevance', 'quality of lead']):
+            return {
+                "topic": "buylead_feedback",
+                "sub_points": ["lead_quality_discussed", "lead_relevance_checked", "corrections_noted"],
+                "note": "Discussed buylead quality and relevance"
             }
 
         return None

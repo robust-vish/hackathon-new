@@ -60,7 +60,10 @@ class ChecklistManager:
         """Update checklist based on conversation analysis"""
         if topic_key in self.checklist:
             if sub_point and sub_point in self.checklist[topic_key]["sub_points"]:
+                print(f"      ✅ ACTUALLY UPDATED: {topic_key}.{sub_point} = True")
                 self.checklist[topic_key]["sub_points"][sub_point] = True
+            elif sub_point:
+                print(f"      ❌ SUB-POINT NOT FOUND: {sub_point} not in {list(self.checklist[topic_key]['sub_points'].keys())}")
 
             if note:
                 self.checklist[topic_key]["notes"].append(note)
@@ -69,8 +72,11 @@ class ChecklistManager:
             all_complete = all(self.checklist[topic_key]["sub_points"].values())
             if all_complete:
                 self.checklist[topic_key]["completed"] = True
+                print(f"      🎉 TOPIC COMPLETED: {topic_key}")
 
             self.current_topic = topic_key
+        else:
+            print(f"      ❌ TOPIC NOT FOUND: {topic_key}")
 
     def mark_topic_complete(self, topic_key):
         """Manually mark a topic as complete"""

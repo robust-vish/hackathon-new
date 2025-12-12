@@ -108,6 +108,8 @@ def handle_audio_data(data):
 
             # Send updated checklist
             checklist_status = session['checklist_manager'].get_checklist_status()
+            completion = session['checklist_manager'].get_completion_percentage()
+            print(f"📤 Sending checklist update to UI - Completion: {completion}%")
             emit('checklist_update', checklist_status)
 
         else:
@@ -144,6 +146,8 @@ def handle_text_message(data):
 
         # Send updated checklist
         checklist_status = session['checklist_manager'].get_checklist_status()
+        completion = session['checklist_manager'].get_completion_percentage()
+        print(f"📤 Sending checklist update to UI (text) - Completion: {completion}%")
         emit('checklist_update', checklist_status)
 
     except Exception as e:
