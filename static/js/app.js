@@ -398,22 +398,22 @@ function showReport(report, htmlReport) {
         <div class="report-section">
             <h3>Topics Covered</h3>
             ${report.topics_covered.length > 0
-                ? '<ul>' + report.topics_covered.map(t => `<li>✅ ${t}</li>`).join('') + '</ul>'
-                : '<p>No topics covered</p>'}
+            ? '<ul>' + report.topics_covered.map(t => `<li>✅ ${t}</li>`).join('') + '</ul>'
+            : '<p>No topics covered</p>'}
         </div>
 
         <div class="report-section">
             <h3>Topics Missed</h3>
             ${report.topics_missed.length > 0
-                ? '<ul>' + report.topics_missed.map(t => `<li>❌ ${t}</li>`).join('') + '</ul>'
-                : '<p>✅ All topics covered!</p>'}
+            ? '<ul>' + report.topics_missed.map(t => `<li>❌ ${t}</li>`).join('') + '</ul>'
+            : '<p>✅ All topics covered!</p>'}
         </div>
 
         <div class="report-section">
             <h3>Missed Checklist Items</h3>
             ${report.missed_checklist_items.length > 0
-                ? '<ul>' + report.missed_checklist_items.map(i => `<li>⚠️ ${i}</li>`).join('') + '</ul>'
-                : '<p>✅ All checklist items completed!</p>'}
+            ? '<ul>' + report.missed_checklist_items.map(i => `<li>⚠️ ${i}</li>`).join('') + '</ul>'
+            : '<p>✅ All checklist items completed!</p>'}
         </div>
 
         <div class="report-section">

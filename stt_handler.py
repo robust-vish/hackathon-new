@@ -56,6 +56,8 @@ class STTHandler:
 
         except Exception as e:
             print(f"Error in STT: {e}")
+            if 'result' in locals():
+                print(f"DEBUG: Full STT Response: {result}")
             return None
 
     def create_streaming_config(self):
