@@ -102,17 +102,11 @@ CRITICAL: Do NOT include any JSON analysis in your response. Just respond natura
 
 
     def _infer_topic(self, response):
-        """Infer topic from response content - now checks both AI response AND user message"""
+        """Infer topic from AI response ONLY - mark complete when AI asks the question"""
         response_lower = response.lower()
 
-        # Get the last user message for better context
-        user_context = ""
-        if len(self.checklist_manager.conversation_history) > 0:
-            last_entries = self.checklist_manager.conversation_history[-2:]  # Last 2 messages
-            for entry in last_entries:
-                user_context += entry['message'].lower() + " "
-
-        combined_text = response_lower + " " + user_context
+        # Only check AI response, not user messages
+        combined_text = response_lower
 
         # More comprehensive keyword detection - ORDER MATTERS (most specific first)
         # Check for LMS first (before general "lead" keywords)
@@ -159,23 +153,15 @@ CRITICAL: Do NOT include any JSON analysis in your response. Just respond natura
             topic = analysis.get('topic')
             note = analysis.get('note')
 
-            print(f"🔍 Updating checklist - Topic: {topic}, Analysis: {analysis}")
-
             # Handle multiple sub-points
             if 'sub_points' in analysis:
                 # Mark all sub-points as complete
                 for sub_point in analysis['sub_points']:
-                    print(f"   ✓ Marking {topic} -> {sub_point} as complete")
                     self.checklist_manager.update_from_conversation(topic, sub_point, note)
             elif 'sub_point' in analysis:
                 # Single sub-point
                 sub_point = analysis.get('sub_point')
-                print(f"   ✓ Marking {topic} -> {sub_point} as complete")
                 self.checklist_manager.update_from_conversation(topic, sub_point, note)
-
-            # Print current checklist status
-            status = self.checklist_manager.get_checklist_status()
-            print(f"   📊 Checklist completion: {self.checklist_manager.get_completion_percentage()}%")
 
     def generate_opening_message(self):
         """Generate initial greeting"""

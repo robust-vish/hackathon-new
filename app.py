@@ -38,13 +38,12 @@ def index():
 @socketio.on('connect')
 def handle_connect():
     """Handle client connection"""
-    print(f"Client connected: {request.sid}")
     emit('connected', {'session_id': request.sid})
 
 @socketio.on('disconnect')
 def handle_disconnect():
     """Handle client disconnection"""
-    print(f"Client disconnected: {request.sid}")
+    pass
 
 @socketio.on('start_call')
 def handle_start_call():
@@ -70,8 +69,6 @@ def handle_start_call():
         # Send initial checklist
         checklist_status = session['checklist_manager'].get_checklist_status()
         emit('checklist_update', checklist_status)
-
-        print("Call started successfully")
     else:
         emit('error', {'message': 'Call already active'})
 
@@ -89,8 +86,6 @@ def handle_audio_data(data):
         transcript = session['stt_handler'].transcribe_audio(audio_bytes)
 
         if transcript:
-            print(f"User said: {transcript}")
-
             # Send transcript to client
             emit('user_transcript', {'text': transcript})
 
@@ -108,12 +103,11 @@ def handle_audio_data(data):
 
             # Send updated checklist
             checklist_status = session['checklist_manager'].get_checklist_status()
-            completion = session['checklist_manager'].get_completion_percentage()
-            print(f"📤 Sending checklist update to UI - Completion: {completion}%")
             emit('checklist_update', checklist_status)
 
         else:
-            emit('error', {'message': 'Could not transcribe audio'})
+            # Silent fail - don't show error to user, just log it
+            print("Warning: Could not transcribe audio (possible silence or noise)")
 
     except Exception as e:
         print(f"Error processing audio: {e}")
@@ -127,7 +121,6 @@ def handle_text_message(data):
 
     try:
         user_message = data['text']
-        print(f"User typed: {user_message}")
 
         # Send to client
         emit('user_transcript', {'text': user_message})
@@ -146,8 +139,6 @@ def handle_text_message(data):
 
         # Send updated checklist
         checklist_status = session['checklist_manager'].get_checklist_status()
-        completion = session['checklist_manager'].get_completion_percentage()
-        print(f"📤 Sending checklist update to UI (text) - Completion: {completion}%")
         emit('checklist_update', checklist_status)
 
     except Exception as e:
@@ -172,8 +163,6 @@ def handle_end_call():
             'report': report,
             'html_report': html_report
         })
-
-        print("Call ended, report generated")
 
     except Exception as e:
         print(f"Error ending call: {e}")

@@ -41,12 +41,10 @@ function initializeWebSocket() {
     socket = io();
 
     socket.on('connect', () => {
-        console.log('Connected to server');
         updateStatus('Ready', 'idle');
     });
 
     socket.on('disconnect', () => {
-        console.log('Disconnected from server');
         updateStatus('Disconnected', 'idle');
     });
 
@@ -70,8 +68,8 @@ function initializeWebSocket() {
     });
 
     socket.on('error', (data) => {
+        // Silent error handling - log but don't alert user
         console.error('Error:', data.message);
-        alert('Error: ' + data.message);
     });
 }
 
@@ -202,12 +200,11 @@ async function startContinuousListening() {
 
         detectVoice();
 
-        console.log('Continuous listening started');
         updateStatus('Listening...', 'active');
 
     } catch (error) {
-        console.error('Error starting continuous listening:', error);
-        alert('Could not access microphone. Please check permissions and try using text input instead.');
+        console.error('Microphone access error:', error);
+        updateStatus('Microphone unavailable - use text input', 'idle');
     }
 }
 
@@ -242,12 +239,9 @@ async function startRecordingChunk() {
         mediaRecorder.onstop = async () => {
             const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
 
-            // Only send if audio is significant (more than 500 bytes - lower threshold)
+            // Only send if audio is significant
             if (audioBlob.size > 500) {
-                console.log(`Sending audio chunk: ${audioBlob.size} bytes`);
                 await sendAudioData(audioBlob);
-            } else {
-                console.log(`Audio too small, skipping: ${audioBlob.size} bytes`);
             }
         };
 
@@ -332,8 +326,6 @@ function addMessageToConversation(speaker, message) {
 }
 
 function updateChecklist(checklistData) {
-    console.log('📥 Received checklist update:', checklistData);
-
     const checklistItems = document.querySelectorAll('.checklist-item');
     let totalCompleted = 0;
     let totalItems = Object.keys(checklistData).length;
@@ -364,7 +356,6 @@ function updateChecklist(checklistData) {
 
     // Update overall completion
     const completionPercentage = Math.round((totalCompleted / totalItems) * 100);
-    console.log(`✅ UI Update: ${totalCompleted}/${totalItems} topics = ${completionPercentage}%`);
     document.getElementById('completionPercentage').textContent = `${completionPercentage}%`;
     document.getElementById('topicsCompleted').textContent = `${totalCompleted}/${totalItems}`;
 
