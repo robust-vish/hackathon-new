@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiaMART Voice Agent - Welcome Call</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🎯 IndiaMART Voice Agent</h1>
+                <p>Welcome Feedback Call Assistant</p>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Panel: Call Interface -->
+            <div class="call-panel">
+                <div class="call-header">
+                    <h2>Call Interface</h2>
+                    <div class="call-status" id="callStatus">
+                        <span class="status-indicator idle"></span>
+                        <span>Ready</span>
+                    </div>
+                </div>
+
+                <div class="call-controls">
+                    <button id="startCallBtn" class="btn btn-primary btn-large">
+                        📞 Start Call
+                    </button>
+                    <button id="endCallBtn" class="btn btn-danger btn-large" disabled>
+                        ❌ End Call
+                    </button>
+                </div>
+
+                <div class="audio-controls">
+                    <h3>Voice Status</h3>
+                    <div class="control-group">
+                        <div class="recording-indicator" id="recordingIndicator">
+                            <div class="pulse"></div>
+                            <span>You are speaking...</span>
+                        </div>
+                        <p style="color: #666; font-size: 14px; margin-top: 10px;">
+                            🎤 Microphone is always listening. Just start speaking naturally!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="text-input-section">
+                    <h3>Or Type Your Message</h3>
+                    <div class="input-group">
+                        <input type="text" id="textInput" placeholder="Type your message here..." disabled>
+                        <button id="sendTextBtn" class="btn btn-secondary" disabled>Send</button>
+                    </div>
+                </div>
+
+                <div class="conversation-panel">
+                    <h3>Conversation</h3>
+                    <div id="conversationArea" class="conversation-area">
+                        <p class="info-message">Start the call to begin conversation...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Checklist Tracker -->
+            <div class="checklist-panel">
+                <div class="checklist-header">
+                    <h2>📋 Checklist Tracker</h2>
+                    <div class="completion-badge" id="completionBadge">
+                        <span id="completionPercentage">0%</span>
+                        <small>Complete</small>
+                    </div>
+                </div>
+
+                <div id="checklistArea" class="checklist-area">
+                    <div class="checklist-item">
+                        <div class="item-header">
+                            <span class="checkbox">☐</span>
+                            <span class="item-name">Buylead Feedback & Correction</span>
+                        </div>
+                        <div class="item-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <div class="item-header">
+                            <span class="checkbox">☐</span>
+                            <span class="item-name">Catalogue Discussion</span>
+                        </div>
+                        <div class="item-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <div class="item-header">
+                            <span class="checkbox">☐</span>
+                            <span class="item-name">PNS (Preferred Number Service)</span>
+                        </div>
+                        <div class="item-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <div class="item-header">
+                            <span class="checkbox">☐</span>
+                            <span class="item-name">LMS (Lead Management System)</span>
+                        </div>
+                        <div class="item-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <div class="item-header">
+                            <span class="checkbox">☐</span>
+                            <span class="item-name">Ratings and Catalog Review</span>
+                        </div>
+                        <div class="item-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checklist-summary" id="checklistSummary">
+                    <h4>Summary</h4>
+                    <p>Topics Completed: <strong id="topicsCompleted">0/5</strong></p>
+                    <p>Quality Score: <strong id="qualityScore">-</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Modal -->
+        <div id="reportModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>📊 Call Report</h2>
+                <div id="reportContent"></div>
+                <button id="downloadReportBtn" class="btn btn-primary">Download Report</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioPlayer" style="display: none;"></audio>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
